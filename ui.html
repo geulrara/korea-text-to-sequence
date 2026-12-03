@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Korea Text to Sequence</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/ui.css">
+  <style id="plugin-inline-styles">:root {
+  --ink: #182737;
+  --muted: #536477;
+  --line: #dce5ee;
+  --surface: #fff;
+  --soft: #f0f5fa;
+  --subtle: #f7f9fc;
+  --accent: #0d99ff;
+  --action: #0969aa;
+  --action-hover: #075488;
+  --accent-soft: #e9f4ff;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --card-radius: 12px;
+  --motion-fast: 160ms;
+  --motion-enter: 360ms;
+  --motion-ease: cubic-bezier(.2, .7, .2, 1);
+  --text-size: 12px;
+  --text-small: 11px;
+  --text-caption: 10px;
+  --tab-height: 28px;
+  --field-height: 32px;
+  --button-height: 34px;
+  --control-radius: 6px;
+  font: var(--text-size)/1.5 Inter, Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+
+input[type="checkbox"] {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  vertical-align: middle;
+}
+
+@media (forced-colors: none) {
+  input[type="checkbox"] {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid var(--figma-color-border-strong, #777);
+    border-radius: 4px;
+    background-color: var(--figma-color-bg, var(--surface));
+    color: #fff;
+    cursor: pointer;
+  }
+
+  input[type="checkbox"]:is(:checked, :indeterminate) {
+    border-color: var(--action);
+    background-color: var(--action);
+  }
+
+  input[type="checkbox"]:checked::before {
+    content: "";
+    width: 4px;
+    height: 6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-1px) rotate(45deg);
+    border-radius: 2px;
+  }
+
+  input[type="checkbox"]:indeterminate::before {
+    content: "";
+    width: 8px;
+    height: 2px;
+    border: 0;
+    background: currentColor;
+    transform: none;
+  }
+
+  input[type="checkbox"]:enabled:hover { border-color: var(--action-hover); }
+  input[type="checkbox"]:enabled:is(:checked, :indeterminate):hover { background-color: var(--action-hover); }
+  input[type="checkbox"]:disabled { opacity: .55; cursor: not-allowed; }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -.3px;
+}
+
+.brand__mark {
+  display: block;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.form-control, .control-button {
+  transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast);
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--figma-color-border, #ddd);
+  border-radius: var(--control-radius);
+  background-color: var(--figma-color-bg, var(--surface));
+  color: var(--figma-color-text, var(--ink));
+  font-size: var(--text-size);
+}
+
+:is(input, select).form-control {
+  width: 100%;
+  height: var(--field-height);
+  padding-inline: 9px;
+}
+
+select.form-control {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  padding-inline-end: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='m3 4.5 3 3 3-3' stroke='%23777' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px 12px;
+}
+
+@media (forced-colors: active) {
+  select.form-control {
+    appearance: auto;
+    -webkit-appearance: auto;
+    padding-inline-end: 9px;
+    background-image: none;
+  }
+}
+
+textarea.form-control {
+  display: block;
+  width: 100%;
+  min-height: 155px;
+  padding: 11px;
+  resize: vertical;
+  font: var(--text-small)/1.55 "SFMono-Regular", Consolas, monospace;
+  tab-size: 2;
+}
+
+.form-control::placeholder {
+  color: var(--figma-color-text-tertiary, var(--muted));
+  opacity: 1;
+}
+
+.form-control:not(:disabled, [readonly], :focus-visible):hover {
+  border-color: var(--figma-color-border-strong, #aaa);
+}
+
+.form-control:focus-visible, .control-button:focus-visible, .segment-item:focus-visible, input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--figma-color-border-selected, var(--accent));
+  outline-offset: 2px;
+}
+
+.form-control:focus-visible { border-color: var(--figma-color-border-selected, var(--accent)); }
+
+.form-control[readonly], .form-control:disabled {
+  background-color: var(--figma-color-bg-secondary, var(--soft));
+}
+.form-control[readonly] { cursor: default; }
+.form-control:disabled, .control-button:disabled { opacity: .55; cursor: not-allowed; }
+
+.control-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-height);
+  padding: 0 13px;
+  font-weight: 650;
+}
+.control-button:not(:disabled):hover { background-color: var(--figma-color-bg-secondary, var(--soft)); }
+
+.control-button--primary {
+  border-color: var(--action);
+  background-color: var(--action);
+  color: var(--surface);
+}
+.control-button--primary:not(:disabled):hover {
+  border-color: var(--action-hover);
+  background-color: var(--action-hover);
+}
+
+.segment-list {
+  gap: 3px;
+  padding: 3px;
+  border-radius: 7px;
+  background: var(--figma-color-bg-secondary, #f3f3f3);
+}
+.segment-item {
+  display: grid;
+  place-items: center;
+  min-height: var(--tab-height);
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--figma-color-text-secondary, var(--muted));
+  font-size: var(--text-small);
+}
+.segment-item:is(:hover, [aria-selected="true"], [aria-current="location"]) {
+  background: var(--figma-color-bg, var(--surface));
+  color: var(--figma-color-text, var(--ink));
+  box-shadow: 0 1px 3px #0002;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+:root { color-scheme: light dark; }
+
+* { box-sizing: border-box; }
+
+html, body { min-height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--figma-color-bg, var(--surface));
+  color: var(--figma-color-text, var(--ink));
+  font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font: inherit; }
+
+.app { padding: var(--space-4); }
+
+.header { margin-bottom: 14px; }
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.eyebrow {
+  min-width: 0;
+  color: var(--figma-color-text-brand, #0d99ff);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+h1 {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: -0.15px;
+}
+
+.description {
+  margin: 5px 0 0;
+  color: var(--figma-color-text-secondary, var(--muted));
+  line-height: 1.45;
+}
+
+.selection-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--figma-color-border, var(--line));
+  border-radius: var(--control-radius);
+  background: var(--figma-color-bg-secondary, var(--soft));
+}
+
+.selection-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--figma-color-bg-selected, #e5f4ff);
+  color: var(--figma-color-icon-selected, #007be5);
+  font-weight: 700;
+}
+
+.selection-text { min-width: 0; }
+
+.selection-title {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.selection-hint {
+  margin-top: 2px;
+  color: var(--figma-color-text-secondary, var(--muted));
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.section {
+  padding: 12px 0;
+  border-top: 1px solid var(--figma-color-border, #e6e6e6);
+}
+
+.section:first-of-type { border-top: 0; padding-top: 0; }
+
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.field + .field { margin-top: 10px; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* 원문자는 모든 UI 영역에서 동일한 원형 컴포넌트로 표시합니다.
+   시스템 폰트의 Unicode 원문자 크기 차이를 피하기 위해 원은 CSS로 그리고
+   내부에는 일반 한글/영문/숫자를 넣습니다. */
+.circled-ui {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  border: 1.35px solid currentColor;
+  border-radius: 50%;
+  color: currentColor;
+  font-family: Inter, Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.15px;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.circled-ui.is-hangul { font-size: 9.5px; font-weight: 600; }
+.circled-ui.is-latin { font-size: 10px; font-weight: 600; }
+.circled-ui.is-number { font-size: 9.5px; font-weight: 600; }
+.circled-ui.is-number.two-digit { font-size: 8px; letter-spacing: -0.7px; }
+
+.circled-sequence {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.sequence-select-wrap { position: relative; }
+
+.sequence-select-button {
+  width: 100%;
+  min-height: var(--field-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--figma-color-border, var(--line));
+  border-radius: var(--control-radius);
+  background: var(--figma-color-bg, var(--surface));
+  color: var(--figma-color-text, var(--ink));
+  cursor: pointer;
+  text-align: left;
+}
+
+.sequence-select-button:hover { border-color: var(--figma-color-border-strong, #2c2c2c); }
+.sequence-select-button:focus-visible {
+  border-color: var(--figma-color-border-selected, #0d99ff);
+  box-shadow: 0 0 0 1px var(--figma-color-border-selected, #0d99ff);
+}
+
+.sequence-select-value {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.sequence-select-value .plain-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sequence-select-chevron {
+  flex: 0 0 auto;
+  color: var(--figma-color-icon-secondary, var(--muted));
+  font-size: 10px;
+  line-height: 1;
+}
+
+.sequence-menu {
+  display: none;
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 286px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--figma-color-border, #e6e6e6);
+  border-radius: 6px;
+  background: var(--figma-color-bg, var(--surface));
+  box-shadow: 0 6px 18px rgba(0,0,0,.16);
+}
+
+.sequence-menu.is-open { display: block; }
+
+.sequence-option {
+  width: 100%;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--figma-color-text, var(--ink));
+  cursor: pointer;
+  text-align: left;
+}
+
+.sequence-option:hover,
+.sequence-option[aria-selected="true"] {
+  background: var(--figma-color-bg-hover, #f0f0f0);
+}
+
+.sequence-option[aria-selected="true"] {
+  color: var(--figma-color-text-brand, #0d99ff);
+}
+
+.sequence-option-label { flex: 0 0 auto; font-weight: 500; }
+.sequence-option-sep { color: var(--figma-color-text-tertiary, #888); }
+.sequence-option-preview {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--figma-color-text-secondary, var(--muted));
+  overflow: hidden;
+}
+
+.textarea {
+  min-height: 72px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.help {
+  margin-top: 4px;
+  color: var(--figma-color-text-secondary, var(--muted));
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.range-guide {
+  display: none;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--figma-color-text-secondary, var(--muted));
+  background: var(--figma-color-bg-secondary, var(--soft));
+}
+
+.range-guide.is-visible { display: block; }
+.range-guide.is-error {
+  color: var(--figma-color-text-danger, #dc3412);
+  background: var(--figma-color-bg-danger-tertiary, #ffe2e0);
+}
+
+.custom-field { display: none; margin-top: 10px; }
+.custom-field.is-visible { display: block; }
+
+.preview-box {
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid var(--figma-color-border, #e6e6e6);
+  border-radius: 6px;
+  background: var(--figma-color-bg-secondary, var(--soft));
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--figma-color-bg-selected, #e5f4ff);
+  color: var(--figma-color-text-selected, #007be5);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.muted {
+  color: var(--figma-color-text-secondary, var(--muted));
+  line-height: 1.4;
+}
+
+.status {
+  display: none;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  line-height: 1.4;
+}
+
+.status.is-visible { display: block; }
+
+.status.success {
+  color: var(--figma-color-text-success, #009951);
+  background: var(--figma-color-bg-success-tertiary, #cff7d3);
+}
+
+.status.error {
+  color: var(--figma-color-text-danger, #dc3412);
+  background: var(--figma-color-bg-danger-tertiary, #ffe2e0);
+}
+
+.footer {
+  position: sticky;
+  bottom: 0;
+  padding-top: 12px;
+  background: var(--figma-color-bg, var(--surface));
+}
+
+.primary-button { width: 100%; }
+
+.shortcut {
+  flex: 0 0 auto;
+  margin: 0;
+  text-align: right;
+  color: var(--figma-color-text-tertiary, #888);
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+kbd {
+  padding: 1px 4px;
+  border: 1px solid var(--figma-color-border, #e6e6e6);
+  border-radius: 4px;
+  background: var(--figma-color-bg-secondary, var(--soft));
+  color: var(--figma-color-text-secondary, var(--muted));
+  font-family: inherit;
+}
+
+.creator-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--figma-color-border, #e6e6e6);
+  color: var(--figma-color-text-tertiary, #888);
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.copyright {
+  font-size: 10px;
+  color: var(--figma-color-text-tertiary, #888);
+}
+</style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="header-meta">
+        <div class="eyebrow">한글, 숫자, 영문 순차적 입력 플러그인</div>
+        <p class="shortcut"><kbd>⌘/Ctrl</kbd> + <kbd>Enter</kbd></p>
+      </div>
+      <h1>Korea Text to Sequence</h1>
+      <p class="description">텍스트를 시퀀스로 교체하거나, 원본 앞뒤에 시퀀스 레이어를 추가해 Auto Layout으로 묶습니다.</p>
+    </header>
+
+    <section class="selection-card" aria-live="polite">
+      <div class="selection-icon" aria-hidden="true">T</div>
+      <div class="selection-text">
+        <div id="selectionCount" class="selection-title">텍스트 0개 선택</div>
+        <div id="selectionHint" class="selection-hint">Figma에서 텍스트 레이어를 선택하세요.</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="field">
+        <label class="label" for="sequenceSelectButton">시퀀스</label>
+        <select id="mode" class="visually-hidden" aria-hidden="true" tabindex="-1">
+          <option value="ganada">가나다</option>
+          <option value="consonants">한글 자음</option>
+          <option value="vowels-basic">기본 모음</option>
+          <option value="vowels-all">전체 모음</option>
+          <option value="circled-hangul">원문자 한글</option>
+          <option value="circled-latin-lower">원문자 영문</option>
+          <option value="circled-number">원문자 숫자</option>
+          <option value="hangul-all">전체 한글 음절</option>
+          <option value="number">숫자</option>
+          <option value="custom">사용자 지정 목록</option>
+        </select>
+        <div class="sequence-select-wrap">
+          <button id="sequenceSelectButton" class="sequence-select-button form-control" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span id="sequenceSelectValue" class="sequence-select-value"></span>
+            <span class="sequence-select-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div id="sequenceMenu" class="sequence-menu" role="listbox" aria-label="시퀀스 선택"></div>
+        </div>
+      </div>
+
+      <div id="customField" class="custom-field">
+        <label class="label" for="customRaw">사용자 지정 목록</label>
+        <textarea id="customRaw" class="textarea form-control" placeholder="봄, 여름, 가을, 겨울&#10;쉼표 또는 줄바꿈으로 구분"></textarea>
+      </div>
+
+      <div class="field" style="margin-top:10px">
+        <label class="label" for="applyMode">적용 방식</label>
+        <select id="applyMode" class="select form-control">
+          <option value="replace">텍스트 수정하기</option>
+          <option value="prepend-auto-layout">텍스트 앞으로 추가하기</option>
+          <option value="append-auto-layout">텍스트 뒤로 추가하기</option>
+        </select>
+        <div id="applyModeHelp" class="help">선택한 텍스트를 시퀀스 값으로 교체합니다.</div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="label" for="start">시작</label>
+          <input id="start" class="input form-control" type="number" value="1" step="1" />
+          <div id="startHelp" class="help">1 = 가</div>
+        </div>
+        <div>
+          <label class="label" for="step">증가</label>
+          <input id="step" class="input form-control" type="number" value="1" step="1" />
+          <div class="help">1 = 한 칸씩</div>
+        </div>
+      </div>
+      <div id="rangeGuide" class="range-guide" aria-live="polite"></div>
+
+      <div class="grid-2">
+        <div>
+          <label class="label" for="prefix">접두사</label>
+          <input id="prefix" class="input form-control" type="text" placeholder="예: 0" />
+        </div>
+        <div>
+          <label class="label" for="suffix">접미사</label>
+          <input id="suffix" class="input form-control" type="text" placeholder="예: ." />
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:10px">
+        <label class="label" for="order">적용 순서</label>
+        <select id="order" class="select form-control">
+          <option value="canvas">캔버스 위치 · 위→아래 / 왼쪽→오른쪽</option>
+          <option value="selection">Figma 선택 순서</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="section">
+      <label class="label">미리보기</label>
+      <div id="preview" class="preview-box" aria-live="polite"></div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <footer class="footer">
+      <button id="apply" class="primary-button control-button control-button--primary" type="button" disabled>선택 텍스트에 적용</button>
+      <div class="creator-meta" aria-label="저작권 정보">
+        <div class="copyright">Copyright © 2026 소중한네시간. All rights reserved.</div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const SEQUENCES = {
+      ganada: ['가','나','다','라','마','바','사','아','자','차','카','타','파','하'],
+      consonants: ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'],
+      'vowels-basic': ['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ','ㅛ','ㅜ','ㅠ','ㅡ','ㅣ'],
+      'vowels-all': ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'],
+      'circled-hangul': ['㉠','㉡','㉢','㉣','㉤','㉥','㉦','㉧','㉨','㉩','㉪','㉫','㉬','㉭'],
+      'circled-latin-lower': ['ⓐ','ⓑ','ⓒ','ⓓ','ⓔ','ⓕ','ⓖ','ⓗ','ⓘ','ⓙ','ⓚ','ⓛ','ⓜ','ⓝ','ⓞ','ⓟ','ⓠ','ⓡ','ⓢ','ⓣ','ⓤ','ⓥ','ⓦ','ⓧ','ⓨ','ⓩ'],
+      'circled-number': ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮','⑯','⑰','⑱','⑲','⑳']
+    };
+
+    const byId = (id) => document.getElementById(id);
+    const els = {
+      mode: byId('mode'),
+      sequenceSelectButton: byId('sequenceSelectButton'),
+      sequenceSelectValue: byId('sequenceSelectValue'),
+      sequenceMenu: byId('sequenceMenu'),
+      customField: byId('customField'),
+      customRaw: byId('customRaw'),
+      applyMode: byId('applyMode'),
+      applyModeHelp: byId('applyModeHelp'),
+      start: byId('start'),
+      step: byId('step'),
+      prefix: byId('prefix'),
+      suffix: byId('suffix'),
+      order: byId('order'),
+      startHelp: byId('startHelp'),
+      rangeGuide: byId('rangeGuide'),
+      selectionCount: byId('selectionCount'),
+      selectionHint: byId('selectionHint'),
+      preview: byId('preview'),
+      status: byId('status'),
+      apply: byId('apply')
+    };
+
+    let textCount = 0;
+    let isApplying = false;
+    let isRangeValid = true;
+
+    const MODE_META = {
+      ganada: { label: '가나다', preview: ['가','나','다','라'] },
+      consonants: { label: '한글 자음', preview: ['ㄱ','ㄴ','ㄷ','ㄹ'] },
+      'vowels-basic': { label: '기본 모음', preview: ['ㅏ','ㅑ','ㅓ','ㅕ'] },
+      'vowels-all': { label: '전체 모음', preview: ['ㅏ','ㅐ','ㅑ','ㅒ'] },
+      'circled-hangul': { label: '원문자 한글', circled: 'hangul', preview: ['ㄱ','ㄴ','ㄷ'] },
+      'circled-latin-lower': { label: '원문자 영문', circled: 'latin', preview: ['a','b','c'] },
+      'circled-number': { label: '원문자 숫자', circled: 'number', preview: ['1','2','3'] },
+      'hangul-all': { label: '전체 한글 음절', preview: ['가','각','갂','…','힣'] },
+      number: { label: '숫자', preview: ['1','2','3'] },
+      custom: { label: '사용자 지정 목록', preview: [] }
+    };
+
+    function circledInnerFromGlyph(mode, glyph) {
+      if (mode === 'circled-number') {
+        const index = SEQUENCES['circled-number'].indexOf(glyph);
+        return index >= 0 ? String(index + 1) : glyph;
+      }
+      if (mode === 'circled-latin-lower') {
+        const index = SEQUENCES['circled-latin-lower'].indexOf(glyph);
+        return index >= 0 ? String.fromCharCode(97 + index) : glyph;
+      }
+      if (mode === 'circled-hangul') {
+        const index = SEQUENCES['circled-hangul'].indexOf(glyph);
+        return index >= 0 ? SEQUENCES.consonants[index] : glyph;
+      }
+      return glyph;
+    }
+
+    function createCircledUI(inner, kind) {
+      const span = document.createElement('span');
+      const twoDigit = kind === 'number' && String(inner).length > 1;
+      span.className = `circled-ui is-${kind}${twoDigit ? ' two-digit' : ''}`;
+      span.textContent = inner;
+      return span;
+    }
+
+    function appendCircledSequence(target, values, kind, separator = ',') {
+      const wrap = document.createElement('span');
+      wrap.className = 'circled-sequence';
+      values.forEach((value, index) => {
+        if (index > 0) {
+          const sep = document.createElement('span');
+          sep.textContent = separator;
+          wrap.appendChild(sep);
+        }
+        wrap.appendChild(createCircledUI(value, kind));
+      });
+      target.appendChild(wrap);
+    }
+
+    function renderModeVisual(target, mode, includeLabel = true) {
+      target.innerHTML = '';
+      const meta = MODE_META[mode];
+      if (!meta) return;
+
+      if (includeLabel) {
+        const label = document.createElement('span');
+        label.className = 'plain-label';
+        label.textContent = meta.label;
+        target.appendChild(label);
+      }
+
+      if (meta.preview.length) {
+        const sep = document.createElement('span');
+        sep.className = 'sequence-option-sep';
+        sep.textContent = includeLabel ? '·' : '';
+        target.appendChild(sep);
+
+        const preview = document.createElement('span');
+        preview.className = 'sequence-option-preview';
+        if (meta.circled) {
+          appendCircledSequence(preview, meta.preview, meta.circled);
+          const dots = document.createElement('span');
+          dots.textContent = '…';
+          preview.appendChild(dots);
+        } else {
+          preview.textContent = meta.preview.join(', ') + (mode === 'hangul-all' ? '' : '…');
+        }
+        target.appendChild(preview);
+      }
+    }
+
+    function buildSequenceMenu() {
+      els.sequenceMenu.innerHTML = '';
+      Object.keys(MODE_META).forEach((mode) => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'sequence-option';
+        option.setAttribute('role', 'option');
+        option.dataset.value = mode;
+        option.setAttribute('aria-selected', mode === els.mode.value ? 'true' : 'false');
+
+        const label = document.createElement('span');
+        label.className = 'sequence-option-label';
+        label.textContent = MODE_META[mode].label;
+        option.appendChild(label);
+
+        if (MODE_META[mode].preview.length) {
+          const sep = document.createElement('span');
+          sep.className = 'sequence-option-sep';
+          sep.textContent = '·';
+          option.appendChild(sep);
+
+          const preview = document.createElement('span');
+          preview.className = 'sequence-option-preview';
+          if (MODE_META[mode].circled) {
+            appendCircledSequence(preview, MODE_META[mode].preview, MODE_META[mode].circled);
+            const dots = document.createElement('span');
+            dots.textContent = '…';
+            preview.appendChild(dots);
+          } else {
+            preview.textContent = MODE_META[mode].preview.join(', ') + (mode === 'hangul-all' ? '' : '…');
+          }
+          option.appendChild(preview);
+        }
+
+        option.addEventListener('click', () => {
+          els.mode.value = mode;
+          els.sequenceMenu.classList.remove('is-open');
+          els.sequenceSelectButton.setAttribute('aria-expanded', 'false');
+          els.mode.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        els.sequenceMenu.appendChild(option);
+      });
+    }
+
+    function syncSequenceSelect() {
+      renderModeVisual(els.sequenceSelectValue, els.mode.value, true);
+      els.sequenceMenu.querySelectorAll('.sequence-option').forEach((option) => {
+        option.setAttribute('aria-selected', option.dataset.value === els.mode.value ? 'true' : 'false');
+      });
+    }
+
+    function postPluginMessage(message) {
+      parent.postMessage({ pluginMessage: message }, '*');
+    }
+
+    function toInteger(input, fallback) {
+      const number = Number(input.value);
+      return Number.isFinite(number) ? Math.trunc(number) : fallback;
+    }
+
+    function customItems() {
+      return els.customRaw.value
+        .split(/\r?\n|,/g)
+        .map((value) => value.trim())
+        .filter(Boolean);
+    }
+
+    function finiteSequence(mode) {
+      if (mode === 'custom') return customItems();
+      return SEQUENCES[mode] || null;
+    }
+
+    function sequenceLabel(mode) {
+      const labels = {
+        ganada: '가나다',
+        consonants: '한글 자음',
+        'vowels-basic': '기본 모음',
+        'vowels-all': '전체 모음',
+        'circled-hangul': '원문자 한글',
+        'circled-latin-lower': '원문자 영문',
+        'circled-number': '원문자 숫자',
+        'hangul-all': '전체 한글 음절',
+        custom: '사용자 지정 목록'
+      };
+      return labels[mode] || '선택한 시퀀스';
+    }
+
+    function sequenceLength(mode) {
+      if (mode === 'number') return Infinity;
+      if (mode === 'hangul-all') return 0xD7A3 - 0xAC00 + 1;
+      const sequence = finiteSequence(mode);
+      return sequence ? sequence.length : 0;
+    }
+
+    function getRangeValidation() {
+      const mode = els.mode.value;
+      const count = textCount;
+      const start = toInteger(els.start, 1);
+      const step = toInteger(els.step, 1);
+      const length = sequenceLength(mode);
+      const label = sequenceLabel(mode);
+
+      if (mode === 'number') {
+        return { valid: true, message: '숫자 시퀀스는 범위 제한 없이 계속 증가합니다.' };
+      }
+
+      if (length <= 0) {
+        return {
+          valid: false,
+          message: mode === 'custom'
+            ? '사용자 지정 목록에 항목을 1개 이상 입력해 주세요.'
+            : `${label}에 사용할 수 있는 항목이 없습니다.`
+        };
+      }
+
+      if (count === 0) {
+        return { valid: true, message: `${label} ${length}개 · 범위를 넘으면 처음부터 자동 반복됩니다.` };
+      }
+
+      const first = baseValueAt(0);
+      const last = baseValueAt(Math.max(0, count - 1));
+      const repeats = count > length
+        ? ` · ${length}개 이후 처음부터 반복`
+        : '';
+      const stepNote = Math.abs(step) > 1
+        ? ` · 증가 ${step} 간격도 끝을 넘으면 순환`
+        : '';
+
+      return {
+        valid: true,
+        message: `${label} ${length}개 · 텍스트 ${count}개 적용 · ${first} → ${last}${repeats}${stepNote}`
+      };
+    }
+
+    function circledKindForMode(mode) {
+      if (mode === 'circled-hangul') return 'hangul';
+      if (mode === 'circled-latin-lower') return 'latin';
+      if (mode === 'circled-number') return 'number';
+      return null;
+    }
+
+    function appendBaseValueVisual(target, mode, value) {
+      const kind = circledKindForMode(mode);
+      if (!kind) {
+        target.appendChild(document.createTextNode(value));
+        return;
+      }
+      target.appendChild(createCircledUI(circledInnerFromGlyph(mode, value), kind));
+    }
+
+    function appendFormattedValueVisual(target, index) {
+      const mode = els.mode.value;
+      const base = baseValueAt(index);
+      if (base === null) return false;
+      const kind = circledKindForMode(mode);
+
+      if (!kind) {
+        target.textContent = `${els.prefix.value}${base}${els.suffix.value}`;
+        return true;
+      }
+
+      if (els.prefix.value) target.appendChild(document.createTextNode(els.prefix.value));
+      appendBaseValueVisual(target, mode, base);
+      if (els.suffix.value) target.appendChild(document.createTextNode(els.suffix.value));
+      return true;
+    }
+
+    function updateRangeGuide() {
+      const result = getRangeValidation();
+      isRangeValid = result.valid;
+      els.rangeGuide.className = `range-guide${result.message ? ' is-visible' : ''}${result.valid ? '' : ' is-error'}`;
+
+      const mode = els.mode.value;
+      const kind = circledKindForMode(mode);
+      if (kind && textCount > 0 && result.valid) {
+        const count = textCount;
+        const length = sequenceLength(mode);
+        const first = baseValueAt(0);
+        const last = baseValueAt(Math.max(0, count - 1));
+        const step = toInteger(els.step, 1);
+        const repeats = count > length ? ` · ${length}개 이후 처음부터 반복` : '';
+        const stepNote = Math.abs(step) > 1 ? ` · 증가 ${step} 간격도 끝을 넘으면 순환` : '';
+
+        els.rangeGuide.innerHTML = '';
+        els.rangeGuide.appendChild(document.createTextNode(`${sequenceLabel(mode)} ${length}개 · 텍스트 ${count}개 적용 · `));
+        appendBaseValueVisual(els.rangeGuide, mode, first);
+        els.rangeGuide.appendChild(document.createTextNode(' → '));
+        appendBaseValueVisual(els.rangeGuide, mode, last);
+        els.rangeGuide.appendChild(document.createTextNode(`${repeats}${stepNote}`));
+      } else {
+        els.rangeGuide.textContent = result.message;
+      }
+      syncApplyButton();
+    }
+
+    function wrapIndex(index, length) {
+      if (!Number.isFinite(length) || length <= 0) return index;
+      return ((index % length) + length) % length;
+    }
+
+    function baseValueAt(index) {
+      const mode = els.mode.value;
+      const start = toInteger(els.start, 1);
+      const step = toInteger(els.step, 1);
+      const logicalIndex = start - 1 + index * step;
+
+      if (mode === 'number') {
+        return String(start + index * step);
+      }
+
+      if (mode === 'hangul-all') {
+        const length = 0xD7A3 - 0xAC00 + 1;
+        const wrappedIndex = wrapIndex(logicalIndex, length);
+        return String.fromCharCode(0xAC00 + wrappedIndex);
+      }
+
+      const sequence = finiteSequence(mode);
+      if (!sequence || sequence.length === 0) return null;
+      return sequence[wrapIndex(logicalIndex, sequence.length)];
+    }
+
+    function formattedValueAt(index) {
+      const base = baseValueAt(index);
+      if (base === null) return null;
+      return `${els.prefix.value}${base}${els.suffix.value}`;
+    }
+
+    function clearStatus() {
+      els.status.className = 'status';
+      els.status.textContent = '';
+    }
+
+    function showStatus(kind, text) {
+      els.status.className = `status is-visible ${kind}`;
+      els.status.textContent = text;
+    }
+
+    function appendFinalValueVisual(target, value) {
+      const mode = els.mode.value;
+      const kind = circledKindForMode(mode);
+      if (!kind) {
+        target.appendChild(document.createTextNode(value));
+        return;
+      }
+
+      const sequence = SEQUENCES[mode] || [];
+      let glyph = '';
+      let glyphIndex = -1;
+      for (const candidate of sequence) {
+        const index = value.indexOf(candidate);
+        if (index !== -1) {
+          glyph = candidate;
+          glyphIndex = index;
+          break;
+        }
+      }
+
+      if (glyphIndex === -1) {
+        target.appendChild(document.createTextNode(value));
+        return;
+      }
+
+      const before = value.slice(0, glyphIndex);
+      const after = value.slice(glyphIndex + glyph.length);
+      if (before) target.appendChild(document.createTextNode(before));
+      appendBaseValueVisual(target, mode, glyph);
+      if (after) target.appendChild(document.createTextNode(after));
+    }
+
+    function showApplySuccess(message) {
+      const ignored = message.ignoredCount ? ` · 비텍스트 ${message.ignoredCount}개 제외` : '';
+      const action = message.applyMode === 'prepend-auto-layout'
+        ? '앞쪽 Auto Layout 생성 완료 · gap 4px'
+        : message.applyMode === 'append-auto-layout'
+          ? '뒤쪽 Auto Layout 생성 완료 · gap 4px'
+          : '적용 완료';
+
+      const kind = circledKindForMode(els.mode.value);
+      if (!kind) {
+        showStatus('success', `${message.count}개 ${action} · ${message.first} → ${message.last}${ignored}`);
+        return;
+      }
+
+      els.status.className = 'status is-visible success';
+      els.status.innerHTML = '';
+      els.status.appendChild(document.createTextNode(`${message.count}개 ${action} · `));
+      appendFinalValueVisual(els.status, message.first);
+      els.status.appendChild(document.createTextNode(' → '));
+      appendFinalValueVisual(els.status, message.last);
+      if (ignored) els.status.appendChild(document.createTextNode(ignored));
+    }
+
+    function syncApplyButton() {
+      els.apply.disabled = textCount === 0 || isApplying || !isRangeValid;
+      if (isApplying) {
+        els.apply.textContent = '적용 중…';
+        return;
+      }
+
+      if (els.applyMode.value === 'prepend-auto-layout') {
+        els.apply.textContent = '텍스트 앞으로 추가하기';
+      } else if (els.applyMode.value === 'append-auto-layout') {
+        els.apply.textContent = '텍스트 뒤로 추가하기';
+      } else {
+        els.apply.textContent = '선택 텍스트에 적용';
+      }
+    }
+
+    function updateApplyModeUI() {
+      const mode = els.applyMode.value;
+      if (mode === 'prepend-auto-layout') {
+        els.applyModeHelp.textContent = '원본 텍스트는 유지하고 앞에 시퀀스 레이어를 추가한 뒤, 두 레이어를 가로 Auto Layout · gap 4px로 묶습니다.';
+      } else if (mode === 'append-auto-layout') {
+        els.applyModeHelp.textContent = '원본 텍스트는 유지하고 뒤에 시퀀스 레이어를 추가한 뒤, 두 레이어를 가로 Auto Layout · gap 4px로 묶습니다.';
+      } else {
+        els.applyModeHelp.textContent = '선택한 텍스트를 시퀀스 값으로 교체하고 레이어 이름도 같은 값으로 맞춥니다.';
+      }
+      syncApplyButton();
+    }
+
+    function updateModeUI() {
+      const mode = els.mode.value;
+      els.customField.classList.toggle('is-visible', mode === 'custom');
+
+      const help = {
+        ganada: '1 = 가',
+        consonants: '1 = ㄱ',
+        'vowels-basic': '1 = ㅏ',
+        'vowels-all': '1 = ㅏ',
+        'circled-hangul': '1 = ㉠',
+        'circled-latin-lower': '1 = ⓐ',
+        'circled-number': '1 = ①',
+        'hangul-all': '1 = 가, 2 = 각',
+        number: '입력값이 첫 숫자',
+        custom: '1 = 첫 번째 항목'
+      };
+
+      const kind = circledKindForMode(mode);
+      if (kind) {
+        els.startHelp.innerHTML = '';
+        els.startHelp.appendChild(document.createTextNode('1 = '));
+        appendBaseValueVisual(els.startHelp, mode, SEQUENCES[mode][0]);
+      } else {
+        els.startHelp.textContent = help[mode] || '';
+      }
+      syncSequenceSelect();
+      updateApplyModeUI();
+      updatePreview();
+      updateRangeGuide();
+    }
+
+    function updatePreview() {
+      els.preview.innerHTML = '';
+      const previewCount = Math.max(1, Math.min(textCount || 5, 8));
+      let invalid = false;
+
+      for (let index = 0; index < previewCount; index++) {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        if (!appendFormattedValueVisual(chip, index)) {
+          invalid = true;
+          break;
+        }
+        els.preview.appendChild(chip);
+      }
+
+      if (invalid || els.preview.children.length === 0) {
+        els.preview.innerHTML = '';
+        const message = document.createElement('span');
+        message.className = 'muted';
+        message.textContent = '시퀀스 항목을 1개 이상 준비해 주세요.';
+        els.preview.appendChild(message);
+        return;
+      }
+
+      if (textCount > 8) {
+        const more = document.createElement('span');
+        more.className = 'muted';
+        more.textContent = `+${textCount - 8}`;
+        els.preview.appendChild(more);
+      }
+    }
+
+    function applySequence() {
+      if (textCount === 0 || isApplying || !isRangeValid) return;
+
+      clearStatus();
+      isApplying = true;
+      syncApplyButton();
+
+      postPluginMessage({
+        type: 'apply',
+        options: {
+          mode: els.mode.value,
+          applyMode: els.applyMode.value,
+          customRaw: els.customRaw.value,
+          start: toInteger(els.start, 1),
+          step: toInteger(els.step, 1),
+          prefix: els.prefix.value,
+          suffix: els.suffix.value,
+          order: els.order.value
+        }
+      });
+    }
+
+    window.onmessage = (event) => {
+      const message = event.data && event.data.pluginMessage;
+      if (!message) return;
+
+      if (message.type === 'selection-info') {
+        textCount = message.textCount || 0;
+        els.selectionCount.textContent = `텍스트 ${textCount}개 선택`;
+
+        if (textCount === 0) {
+          els.selectionHint.textContent = 'Figma에서 텍스트 레이어를 선택하세요.';
+        } else if (message.ignoredCount > 0) {
+          els.selectionHint.textContent = `비텍스트 ${message.ignoredCount}개는 제외하고 적용합니다.`;
+        } else if (els.applyMode.value === 'prepend-auto-layout') {
+          els.selectionHint.textContent = '원본을 유지하고 각 텍스트 앞에 시퀀스를 추가합니다.';
+        } else if (els.applyMode.value === 'append-auto-layout') {
+          els.selectionHint.textContent = '원본을 유지하고 각 텍스트 뒤에 시퀀스를 추가합니다.';
+        } else {
+          els.selectionHint.textContent = '선택한 텍스트에 순서대로 적용합니다.';
+        }
+
+        updatePreview();
+        updateRangeGuide();
+        return;
+      }
+
+      if (message.type === 'apply-success') {
+        isApplying = false;
+        syncApplyButton();
+        showApplySuccess(message);
+        return;
+      }
+
+      if (message.type === 'apply-error') {
+        isApplying = false;
+        syncApplyButton();
+        showStatus('error', message.message || '오류가 발생했습니다.');
+      }
+    };
+
+    [els.mode, els.applyMode, els.customRaw, els.start, els.step, els.prefix, els.suffix, els.order].forEach((element) => {
+      element.addEventListener('input', () => {
+        clearStatus();
+        updateModeUI();
+        if (textCount > 0 && els.applyMode.value === 'prepend-auto-layout') {
+          els.selectionHint.textContent = '원본을 유지하고 각 텍스트 앞에 시퀀스를 추가합니다.';
+        } else if (textCount > 0 && els.applyMode.value === 'append-auto-layout') {
+          els.selectionHint.textContent = '원본을 유지하고 각 텍스트 뒤에 시퀀스를 추가합니다.';
+        } else if (textCount > 0) {
+          els.selectionHint.textContent = '선택한 텍스트에 순서대로 적용합니다.';
+        }
+      });
+      element.addEventListener('change', () => {
+        clearStatus();
+        updateModeUI();
+        if (textCount > 0 && els.applyMode.value === 'prepend-auto-layout') {
+          els.selectionHint.textContent = '원본을 유지하고 각 텍스트 앞에 시퀀스를 추가합니다.';
+        } else if (textCount > 0 && els.applyMode.value === 'append-auto-layout') {
+          els.selectionHint.textContent = '원본을 유지하고 각 텍스트 뒤에 시퀀스를 추가합니다.';
+        } else if (textCount > 0) {
+          els.selectionHint.textContent = '선택한 텍스트에 순서대로 적용합니다.';
+        }
+      });
+    });
+
+    els.sequenceSelectButton.addEventListener('click', () => {
+      const willOpen = !els.sequenceMenu.classList.contains('is-open');
+      els.sequenceMenu.classList.toggle('is-open', willOpen);
+      els.sequenceSelectButton.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.sequence-select-wrap')) {
+        els.sequenceMenu.classList.remove('is-open');
+        els.sequenceSelectButton.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    els.sequenceSelectButton.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        els.sequenceMenu.classList.remove('is-open');
+        els.sequenceSelectButton.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    els.apply.addEventListener('click', applySequence);
+
+    document.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+        event.preventDefault();
+        applySequence();
+      }
+    });
+
+    buildSequenceMenu();
+    updateModeUI();
+    syncApplyButton();
+    postPluginMessage({ type: 'ui-ready' });
+  </script>
+</body>
+</html>
