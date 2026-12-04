@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Korea Text to Sequence 도움말</title>
+  <style>
+    :root { color-scheme: light dark; font: 12px/1.5 Inter, Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--figma-color-bg-secondary, #f7f9fc); color: var(--figma-color-text, #182737); }
+    main { padding: 14px; }
+    section { padding: 14px; border: 1px solid var(--figma-color-border, #dce5ee); border-radius: 8px; background: var(--figma-color-bg, #fff); }
+    section + section { margin-top: 10px; }
+    section:first-child { border-color: var(--figma-color-border-selected, #b8dcff); background: var(--figma-color-bg-selected-secondary, #edf7ff); }
+    h2 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; font-size: 12px; font-weight: 650; line-height: 1.4; }
+    h2::before { width: 3px; height: 12px; border-radius: 2px; background: #0d99ff; content: ""; }
+    ul { display: grid; gap: 9px; margin: 0; padding-left: 16px; color: var(--figma-color-text-secondary, #536477); font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+    li::marker { color: var(--figma-color-text-tertiary, #aaa); font-size: 9px; }
+    section:first-child ul { padding-left: 0; list-style: none; }
+    strong { color: var(--figma-color-text, #182737); font-weight: 600; }
+    p { margin: 0 0 12px; color: var(--figma-color-text-secondary, #536477); font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+    .contact-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    a { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; padding: 0 13px; border: 1px solid var(--figma-color-border, #ddd); border-radius: 6px; color: var(--figma-color-text, #182737); font-size: 12px; font-weight: 650; text-decoration: none; }
+    a.primary { border-color: #0969aa; background: #0969aa; color: #fff; }
+    kbd { padding: 1px 4px; border: 1px solid var(--figma-color-border, #e6e6e6); border-radius: 4px; background: var(--figma-color-bg-secondary, #f0f5fa); color: var(--figma-color-text-secondary, #536477); font: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <h2>시작하기</h2>
+      <ul><li>Figma에서 텍스트 레이어를 선택한 뒤, 시퀀스와 적용 방식을 설정하고 <strong>선택 텍스트에 적용</strong>을 누릅니다.</li></ul>
+    </section>
+    <section>
+      <h2>시퀀스 설정</h2>
+      <ul>
+        <li><strong>시퀀스</strong>에서 가나다, 한글 자음·모음, 원문자, 숫자 등 원하는 유형을 선택합니다.</li>
+        <li><strong>사용자 지정 목록</strong>에 문자를 입력해 직접 순서를 지정할 수 있습니다.</li>
+        <li><strong>시작</strong>과 <strong>증가</strong> 값으로 순서를 조정하고, 필요하면 접두사·접미사를 추가합니다.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>적용 및 미리보기</h2>
+      <ul>
+        <li>적용 방식에서 기존 텍스트를 시퀀스로 바꾸거나 원본 앞·뒤에 시퀀스 레이어를 추가합니다.</li>
+        <li><strong>미리보기</strong>에서 결과와 적용 순서를 확인한 뒤 실행합니다. 추가 레이어는 Auto Layout으로 묶을 수 있습니다.</li>
+        <li>순서는 캔버스 위치 또는 Figma 선택 순서 기준으로 설정할 수 있습니다.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>키보드</h2>
+      <ul>
+        <li><kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd>로 선택 텍스트에 적용합니다.</li>
+        <li><kbd>Tab</kbd>·<kbd>Shift</kbd>+<kbd>Tab</kbd>으로 항목을 이동하고, <kbd>Esc</kbd>로 도움말을 닫습니다.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>피그마 플러그인 제작 문의</h2>
+      <p>소중한네시간은 피그마의 반복 작업을 줄이는 플러그인을 제작합니다. 플러그인 기능 문의와 새로운 기능 제안도 받고 있으니, 필요한 기능이나 자동화하려는 작업 흐름을 알려주세요.</p>
+      <div class="contact-group">
+        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=geulrarar%40kakao.com" target="_blank" rel="noopener noreferrer">플러그인 기능 제안</a>
+        <a class="primary" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=geulrarar%40kakao.com" target="_blank" rel="noopener noreferrer">플러그인 제작 의뢰</a>
+      </div>
+    </section>
+  </main>
+  <script>
+    window.addEventListener('message', event => {
+      if (event.source !== window.parent || !event.data || event.data.type !== 'help-theme') return;
+      Object.keys(event.data.tokens).forEach(property => {
+        document.documentElement.style.setProperty(property, event.data.tokens[property]);
+      });
+    });
+    window.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        window.parent.postMessage('close-help', '*');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -7,9 +7,8 @@
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" sizes="406x432" href="img/logo_symbol.png">
   <link rel="apple-touch-icon" sizes="406x432" href="img/logo_symbol.png">
-  <link rel="stylesheet" href="css/common.css">
-  <link rel="stylesheet" href="css/ui.css">
-  <style id="plugin-inline-styles">:root {
+  <style>
+:root {
   --ink: #182737;
   --muted: #536477;
   --line: #dce5ee;
@@ -96,9 +95,20 @@ input[type="checkbox"] {
   display: flex;
   align-items: center;
   gap: 9px;
+  min-width: 0;
   font-size: 13px;
   font-weight: 650;
   letter-spacing: -.3px;
+}
+
+.brand h1 {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .brand__mark {
@@ -226,8 +236,70 @@ textarea.form-control {
     transition: none !important;
   }
 }
-
+</style>
+  <style>
 :root { color-scheme: light dark; }
+
+.header {
+  display: flex;
+  flex: 0 0 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 52px;
+  margin: -16px -16px 14px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--figma-color-border, var(--line));
+}
+
+.header__actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+.header__version { color: var(--figma-color-text-tertiary, #999); font-size: 10px; white-space: nowrap; }
+.brand { min-width: 0; }
+
+.help-trigger {
+  display: grid;
+  flex: 0 0 28px;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border: 1px solid var(--figma-color-border, #ddd);
+  border-radius: 5px;
+  background: var(--figma-color-bg, #fff);
+  color: var(--figma-color-text-secondary, var(--muted));
+  cursor: pointer;
+}
+
+.help-trigger:hover { background: var(--figma-color-bg-secondary, #f5f5f5); color: var(--accent); }
+.help-trigger:focus-visible, .help-dialog__close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.help-trigger svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+
+.help-dialog {
+  display: none;
+  width: min(420px, calc(100% - 24px));
+  height: min(640px, calc(100vh - 32px));
+  height: min(640px, calc(100dvh - 32px));
+  max-height: min(640px, calc(100dvh - 32px));
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--figma-color-border, #ddd);
+  border-radius: 12px;
+  background: var(--figma-color-bg, #fff);
+  color: var(--figma-color-text, var(--ink));
+  box-shadow: 0 20px 64px rgba(0, 0, 0, .22), 0 4px 12px rgba(0, 0, 0, .08);
+  line-height: 1.5;
+}
+
+.help-dialog[open] { display: flex; flex-direction: column; }
+.help-dialog::backdrop { background: rgba(15, 23, 42, .48); }
+.help-dialog__header { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--figma-color-border, var(--line)); }
+.help-dialog__heading { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.help-dialog__icon { display: grid; flex: 0 0 28px; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--figma-color-bg-selected-secondary, #edf7ff); color: var(--accent); font-size: 15px; font-weight: 650; }
+.help-dialog__title { margin: 0; font-size: 14px; font-weight: 650; line-height: 1.4; }
+.help-dialog__close { display: grid; flex: 0 0 28px; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: var(--figma-color-bg, #fff); color: var(--figma-color-text-secondary, var(--muted)); cursor: pointer; font-size: 20px; line-height: 1; }
+.help-dialog__close:hover { border-color: var(--figma-color-border, #ddd); background: var(--figma-color-bg-secondary, #f3f3f3); }
+.help-frame { display: block; flex: 1; width: 100%; min-height: 0; border: 0; background: var(--figma-color-bg-secondary, #f7f9fc); }
+.field--spaced { margin-top: 10px; }
 
 * { box-sizing: border-box; }
 
@@ -244,8 +316,6 @@ body {
 button, input, select, textarea { font: inherit; }
 
 .app { padding: var(--space-4); }
-
-.header { margin-bottom: 14px; }
 
 .header-meta {
   display: flex;
@@ -617,14 +687,18 @@ kbd {
 </style>
 </head>
 <body>
-  <main class="app">
+  <main class="app" aria-labelledby="pluginTitle">
     <header class="header">
-      <div class="header-meta">
-        <div class="eyebrow">한글, 숫자, 영문 순차적 입력 플러그인</div>
-        <p class="shortcut"><kbd>⌘/Ctrl</kbd> + <kbd>Enter</kbd></p>
+      <div class="brand">
+        <img class="brand__mark" src="img/logo_symbol.png" width="18" height="18" alt="">
+        <h1 id="pluginTitle">Korea Text to Sequence</h1>
       </div>
-      <h1>Korea Text to Sequence</h1>
-      <p class="description">텍스트를 시퀀스로 교체하거나, 원본 앞뒤에 시퀀스 레이어를 추가해 Auto Layout으로 묶습니다.</p>
+      <div class="header__actions">
+        <span class="header__version">v1.0.0</span>
+        <button id="helpTrigger" class="help-trigger" type="button" aria-label="사용 방법 및 키보드 접근성 안내 열기" aria-haspopup="dialog" aria-controls="helpDialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M9.8 9a2.3 2.3 0 1 1 3.8 1.7c-1 .9-1.6 1.2-1.6 2.8M12 17h.01"></path></svg>
+        </button>
+      </div>
     </header>
 
     <section class="selection-card" aria-live="polite">
@@ -664,7 +738,7 @@ kbd {
         <textarea id="customRaw" class="textarea form-control" placeholder="봄, 여름, 가을, 겨울&#10;쉼표 또는 줄바꿈으로 구분"></textarea>
       </div>
 
-      <div class="field" style="margin-top:10px">
+      <div class="field field--spaced">
         <label class="label" for="applyMode">적용 방식</label>
         <select id="applyMode" class="select form-control">
           <option value="replace">텍스트 수정하기</option>
@@ -699,7 +773,7 @@ kbd {
         </div>
       </div>
 
-      <div class="field" style="margin-top:10px">
+      <div class="field field--spaced">
         <label class="label" for="order">적용 순서</label>
         <select id="order" class="select form-control">
           <option value="canvas">캔버스 위치 · 위→아래 / 왼쪽→오른쪽</option>
@@ -722,6 +796,98 @@ kbd {
     </footer>
   </main>
 
+  <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
+    <div class="help-dialog__header">
+      <div class="help-dialog__heading">
+        <span class="help-dialog__icon" aria-hidden="true">?</span>
+        <h2 id="helpTitle" class="help-dialog__title">기능 사용 안내</h2>
+      </div>
+      <button id="helpClose" class="help-dialog__close" type="button" aria-label="도움말 닫기" autofocus>×</button>
+    </div>
+    <iframe id="helpFrame" class="help-frame" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+  &lt;title&gt;Korea Text to Sequence 도움말&lt;/title&gt;
+  &lt;style&gt;
+    :root { color-scheme: light dark; font: 12px/1.5 Inter, Pretendard, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;Malgun Gothic&quot;, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--figma-color-bg-secondary, #f7f9fc); color: var(--figma-color-text, #182737); }
+    main { padding: 14px; }
+    section { padding: 14px; border: 1px solid var(--figma-color-border, #dce5ee); border-radius: 8px; background: var(--figma-color-bg, #fff); }
+    section + section { margin-top: 10px; }
+    section:first-child { border-color: var(--figma-color-border-selected, #b8dcff); background: var(--figma-color-bg-selected-secondary, #edf7ff); }
+    h2 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; font-size: 12px; font-weight: 650; line-height: 1.4; }
+    h2::before { width: 3px; height: 12px; border-radius: 2px; background: #0d99ff; content: &quot;&quot;; }
+    ul { display: grid; gap: 9px; margin: 0; padding-left: 16px; color: var(--figma-color-text-secondary, #536477); font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+    li::marker { color: var(--figma-color-text-tertiary, #aaa); font-size: 9px; }
+    section:first-child ul { padding-left: 0; list-style: none; }
+    strong { color: var(--figma-color-text, #182737); font-weight: 600; }
+    p { margin: 0 0 12px; color: var(--figma-color-text-secondary, #536477); font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+    .contact-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    a { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; padding: 0 13px; border: 1px solid var(--figma-color-border, #ddd); border-radius: 6px; color: var(--figma-color-text, #182737); font-size: 12px; font-weight: 650; text-decoration: none; }
+    a.primary { border-color: #0969aa; background: #0969aa; color: #fff; }
+    kbd { padding: 1px 4px; border: 1px solid var(--figma-color-border, #e6e6e6); border-radius: 4px; background: var(--figma-color-bg-secondary, #f0f5fa); color: var(--figma-color-text-secondary, #536477); font: inherit; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;section&gt;
+      &lt;h2&gt;시작하기&lt;/h2&gt;
+      &lt;ul&gt;&lt;li&gt;Figma에서 텍스트 레이어를 선택한 뒤, 시퀀스와 적용 방식을 설정하고 &lt;strong&gt;선택 텍스트에 적용&lt;/strong&gt;을 누릅니다.&lt;/li&gt;&lt;/ul&gt;
+    &lt;/section&gt;
+    &lt;section&gt;
+      &lt;h2&gt;시퀀스 설정&lt;/h2&gt;
+      &lt;ul&gt;
+        &lt;li&gt;&lt;strong&gt;시퀀스&lt;/strong&gt;에서 가나다, 한글 자음·모음, 원문자, 숫자 등 원하는 유형을 선택합니다.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt;사용자 지정 목록&lt;/strong&gt;에 문자를 입력해 직접 순서를 지정할 수 있습니다.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt;시작&lt;/strong&gt;과 &lt;strong&gt;증가&lt;/strong&gt; 값으로 순서를 조정하고, 필요하면 접두사·접미사를 추가합니다.&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+    &lt;section&gt;
+      &lt;h2&gt;적용 및 미리보기&lt;/h2&gt;
+      &lt;ul&gt;
+        &lt;li&gt;적용 방식에서 기존 텍스트를 시퀀스로 바꾸거나 원본 앞·뒤에 시퀀스 레이어를 추가합니다.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt;미리보기&lt;/strong&gt;에서 결과와 적용 순서를 확인한 뒤 실행합니다. 추가 레이어는 Auto Layout으로 묶을 수 있습니다.&lt;/li&gt;
+        &lt;li&gt;순서는 캔버스 위치 또는 Figma 선택 순서 기준으로 설정할 수 있습니다.&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+    &lt;section&gt;
+      &lt;h2&gt;키보드&lt;/h2&gt;
+      &lt;ul&gt;
+        &lt;li&gt;&lt;kbd&gt;⌘&lt;/kbd&gt;/&lt;kbd&gt;Ctrl&lt;/kbd&gt;+&lt;kbd&gt;Enter&lt;/kbd&gt;로 선택 텍스트에 적용합니다.&lt;/li&gt;
+        &lt;li&gt;&lt;kbd&gt;Tab&lt;/kbd&gt;·&lt;kbd&gt;Shift&lt;/kbd&gt;+&lt;kbd&gt;Tab&lt;/kbd&gt;으로 항목을 이동하고, &lt;kbd&gt;Esc&lt;/kbd&gt;로 도움말을 닫습니다.&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+    &lt;section&gt;
+      &lt;h2&gt;피그마 플러그인 제작 문의&lt;/h2&gt;
+      &lt;p&gt;소중한네시간은 피그마의 반복 작업을 줄이는 플러그인을 제작합니다. 플러그인 기능 문의와 새로운 기능 제안도 받고 있으니, 필요한 기능이나 자동화하려는 작업 흐름을 알려주세요.&lt;/p&gt;
+      &lt;div class=&quot;contact-group&quot;&gt;
+        &lt;a href=&quot;https://mail.google.com/mail/?view=cm&amp;amp;fs=1&amp;amp;to=geulrarar%40kakao.com&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;플러그인 기능 제안&lt;/a&gt;
+        &lt;a class=&quot;primary&quot; href=&quot;https://mail.google.com/mail/?view=cm&amp;amp;fs=1&amp;amp;to=geulrarar%40kakao.com&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;플러그인 제작 의뢰&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+  &lt;script&gt;
+    window.addEventListener('message', event =&gt; {
+      if (event.source !== window.parent || !event.data || event.data.type !== 'help-theme') return;
+      Object.keys(event.data.tokens).forEach(property =&gt; {
+        document.documentElement.style.setProperty(property, event.data.tokens[property]);
+      });
+    });
+    window.addEventListener('keydown', event =&gt; {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        window.parent.postMessage('close-help', '*');
+      }
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+" title="도움말 본문"></iframe>
+  </dialog>
+
   <script>
     const SEQUENCES = {
       ganada: ['가','나','다','라','마','바','사','아','자','차','카','타','파','하'],
@@ -734,6 +900,49 @@ kbd {
     };
 
     const byId = (id) => document.getElementById(id);
+    const helpTrigger = byId('helpTrigger');
+    const helpDialog = byId('helpDialog');
+    const helpClose = byId('helpClose');
+    const helpFrame = byId('helpFrame');
+    const helpThemeProperties = [
+      '--figma-color-bg',
+      '--figma-color-bg-secondary',
+      '--figma-color-bg-selected-secondary',
+      '--figma-color-border',
+      '--figma-color-border-selected',
+      '--figma-color-text',
+      '--figma-color-text-secondary',
+      '--figma-color-text-tertiary'
+    ];
+    const syncHelpTheme = () => {
+      const style = getComputedStyle(document.documentElement);
+      const tokens = {};
+      helpThemeProperties.forEach((property) => {
+        const value = style.getPropertyValue(property).trim();
+        if (value) tokens[property] = value;
+      });
+      helpFrame.contentWindow.postMessage({ type: 'help-theme', tokens }, '*');
+    };
+    helpFrame.addEventListener('load', syncHelpTheme);
+    helpTrigger.addEventListener('click', () => {
+      helpDialog.showModal();
+      syncHelpTheme();
+      if (helpFrame.contentWindow) helpFrame.contentWindow.scrollTo(0, 0);
+    });
+    helpClose.addEventListener('click', () => helpDialog.close());
+    helpDialog.addEventListener('close', () => helpTrigger.focus());
+    window.addEventListener('message', (event) => {
+      if (event.source === helpFrame.contentWindow && event.data === 'close-help') helpDialog.close();
+    });
+    helpDialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        helpDialog.close();
+        return;
+      }
+    });
+
     const els = {
       mode: byId('mode'),
       sequenceSelectButton: byId('sequenceSelectButton'),

@@ -78,7 +78,7 @@ Figma Plugin API 규칙에 따라 텍스트를 수정하기 전에 기존 텍스
 
 ## 빌드
 
-이 폴더에서 `npm install`, `npm run build`를 실행합니다. 빌드는 TypeScript를 컴파일하고 UI 스타일을 인라인으로 포함합니다.
+이 폴더에서 `npm run build`를 실행하면 UI 스타일과 도움말이 `ui.html`에 포함됩니다. 플러그인은 `code.js`에서 실행되며, UI 빌드 후에도 기존 로직을 사용합니다.
 
 ## 로컬 가이드
 
@@ -86,7 +86,7 @@ Figma Plugin API 규칙에 따라 텍스트를 수정하기 전에 기존 텍스
 
 ## 공통 파일 구조
 
-- `manifest.json`, `code.ts`, `code.js`, `ui.html` — Figma 진입점, 소스 및 실행 파일
+- `manifest.json`, `code.ts`, `code.js`, `ui.html` — Figma 진입점, TypeScript 예제 및 실제 실행 파일
 - `index.html`, `guide.html`, `history.html` — 가이드 진입점, 사용 안내와 버전 히스토리
 - `css/common.css` — 공통 색상, 글꼴, 간격, 컨트롤과 모션 토큰
 - `css/guide.css`, `css/ui.css` — 공통 가이드 레이아웃과 플러그인 전용 레이아웃
