@@ -87,7 +87,7 @@ button, input, select, textarea { font: inherit; }
 
 .eyebrow {
   min-width: 0;
-  color: var(--figma-color-text-brand, #0d99ff);
+  color: var(--figma-color-text-brand, var(--accent));
   font-size: 10px;
   font-weight: 600;
   line-height: 1.4;
@@ -127,7 +127,7 @@ h1 {
   height: 28px;
   border-radius: 6px;
   background: var(--figma-color-bg-selected, #e5f4ff);
-  color: var(--figma-color-icon-selected, #007be5);
+  color: var(--figma-color-icon-selected, var(--accent));
   font-weight: 700;
 }
 
@@ -234,8 +234,8 @@ h1 {
 
 .sequence-select-button:hover { border-color: var(--figma-color-border-strong, #2c2c2c); }
 .sequence-select-button:focus-visible {
-  border-color: var(--figma-color-border-selected, #0d99ff);
-  box-shadow: 0 0 0 1px var(--figma-color-border-selected, #0d99ff);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .sequence-select-value {
@@ -299,7 +299,7 @@ h1 {
 }
 
 .sequence-option[aria-selected="true"] {
-  color: var(--figma-color-text-brand, #0d99ff);
+  color: var(--figma-color-text-brand, var(--accent));
 }
 
 .sequence-option-label { flex: 0 0 auto; font-weight: 500; }
@@ -366,7 +366,7 @@ h1 {
   padding: 3px 7px;
   border-radius: 5px;
   background: var(--figma-color-bg-selected, #e5f4ff);
-  color: var(--figma-color-text-selected, #007be5);
+  color: var(--figma-color-text-selected, var(--accent));
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
