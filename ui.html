@@ -30,9 +30,7 @@
   --text-size: 12px;
   --text-small: 11px;
   --text-caption: 10px;
-  --tab-height: 28px;
-  --field-height: 32px;
-  --button-height: 34px;
+  --control-height: 34px;
   --control-radius: 6px;
   font: var(--text-size)/1.5 Inter, Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
 }
@@ -131,7 +129,7 @@ input[type="checkbox"] {
 
 :is(input, select).form-control {
   width: 100%;
-  height: var(--field-height);
+  height: var(--control-height);
   padding-inline: 9px;
 }
 
@@ -191,7 +189,7 @@ textarea.form-control {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--button-height);
+  height: var(--control-height);
   padding: 0 13px;
   font-weight: 650;
 }
@@ -216,7 +214,7 @@ textarea.form-control {
 .segment-item {
   display: grid;
   place-items: center;
-  min-height: var(--tab-height);
+  height: var(--control-height);
   padding: 4px 8px;
   border: 0;
   border-radius: 5px;
@@ -258,10 +256,10 @@ textarea.form-control {
 
 .help-trigger {
   display: grid;
-  flex: 0 0 28px;
+  flex: 0 0 var(--control-height);
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: var(--control-height);
+  height: var(--control-height);
   padding: 5px;
   border: 1px solid var(--figma-color-border, #ddd);
   border-radius: 5px;
@@ -296,7 +294,7 @@ textarea.form-control {
 .help-dialog__heading { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .help-dialog__icon { display: grid; flex: 0 0 28px; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--figma-color-bg-selected-secondary, #edf7ff); color: var(--accent); font-size: 15px; font-weight: 650; }
 .help-dialog__title { margin: 0; font-size: 14px; font-weight: 650; line-height: 1.4; }
-.help-dialog__close { display: grid; flex: 0 0 28px; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: var(--figma-color-bg, #fff); color: var(--figma-color-text-secondary, var(--muted)); cursor: pointer; font-size: 20px; line-height: 1; }
+.help-dialog__close { display: grid; flex: 0 0 var(--control-height); place-items: center; width: var(--control-height); height: var(--control-height); padding: 0; border: 1px solid transparent; border-radius: 6px; background: var(--figma-color-bg, #fff); color: var(--figma-color-text-secondary, var(--muted)); cursor: pointer; font-size: 20px; line-height: 1; }
 .help-dialog__close:hover { border-color: var(--figma-color-border, #ddd); background: var(--figma-color-bg-secondary, #f3f3f3); }
 .help-frame { display: block; flex: 1; width: 100%; min-height: 0; border: 0; background: var(--figma-color-bg-secondary, #f7f9fc); }
 .field--spaced { margin-top: 10px; }
@@ -458,7 +456,7 @@ h1 {
 
 .sequence-select-button {
   width: 100%;
-  min-height: var(--field-height);
+  height: var(--control-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -520,7 +518,7 @@ h1 {
 
 .sequence-option {
   width: 100%;
-  min-height: 32px;
+  height: var(--control-height);
   display: flex;
   align-items: center;
   gap: 6px;
