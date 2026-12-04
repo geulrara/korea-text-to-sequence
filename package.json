@@ -1,13 +1,13 @@
 {
   "name": "korea-text-to-sequence",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "나의 Figma 플러그인",
   "main": "code.js",
   "scripts": {
     "build": "node build.cjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "watch": "tsc -p tsconfig.json --watch",
+    "watch": "tsc -p tsconfig.json --noEmit --watch",
     "dev": "node dev-server.cjs 5501",
     "typecheck": "tsc --noEmit"
   },

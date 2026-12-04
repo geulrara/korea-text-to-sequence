@@ -78,7 +78,7 @@ Figma Plugin API 규칙에 따라 텍스트를 수정하기 전에 기존 텍스
 
 ## 빌드
 
-이 폴더에서 `npm run build`를 실행하면 UI 스타일과 도움말이 `ui.html`에 포함됩니다. 플러그인은 `code.js`에서 실행되며, UI 빌드 후에도 기존 로직을 사용합니다.
+이 폴더에서 `npm run build`를 실행하면 UI 스타일과 도움말이 `ui.html`에 포함됩니다. 플러그인의 실행 로직은 `code.js`에서 관리합니다. `npm run watch`는 TypeScript 예제를 검사합니다.
 
 ## 로컬 가이드
 
@@ -93,6 +93,10 @@ Figma Plugin API 규칙에 따라 텍스트를 수정하기 전에 기존 텍스
 - `build.cjs`, `dev-server.cjs` — 빌드 및 자동 새로고침을 지원하는 로컬 서버
 
 각 플러그인은 개별 폴더에서 실행하고 배포할 수 있도록 같은 `common.css`와 `guide.css`를 포함합니다. 공통 스타일 변경 시 세 폴더에 함께 반영하세요. 가이드 모션은 시스템의 동작 줄이기 설정을 따릅니다.
+
+## 플러그인 UI
+
+Figma에서 실행되는 플러그인 화면은 `ui.html`을 기준으로 관리합니다. 버튼과 한 줄 입력칸은 공통 34px 높이를 사용합니다. 여러 줄 입력란은 내용을 편집할 공간을 유지합니다. [Figma 플러그인 UI 개발 문서](https://developers.figma.com/docs/plugins/creating-ui/)
 
 ## 버전 히스토리 작성 기준
 
