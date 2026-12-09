@@ -51,6 +51,10 @@ function getSelectedTextNodes() {
   return figma.currentPage.selection.filter((node) => node.type === 'TEXT');
 }
 
+function getSelectedLayerNodes() {
+  return [...figma.currentPage.selection];
+}
+
 function getSelectionInfo() {
   const total = figma.currentPage.selection.length;
   const textNodes = getSelectedTextNodes();
@@ -58,6 +62,7 @@ function getSelectionInfo() {
     type: 'selection-info',
     total,
     textCount: textNodes.length,
+    layerCount: total,
     ignoredCount: Math.max(0, total - textNodes.length)
   };
 }
@@ -105,7 +110,7 @@ function getFiniteSequence(mode, customRaw) {
 
 
 function getSequenceLength(options) {
-  if (options.mode === 'number') return Infinity;
+  if (options.mode === 'number' || options.mode === 'number-2' || options.mode === 'number-3') return Infinity;
   if (options.mode === 'hangul-all') return 0xD7A3 - 0xAC00 + 1;
   const sequence = getFiniteSequence(options.mode, options.customRaw);
   return sequence ? sequence.length : 0;
@@ -121,6 +126,9 @@ function sequenceLabel(mode) {
     'circled-latin-lower': '원문자 영문',
     'circled-number': '원문자 숫자',
     'hangul-all': '전체 한글 음절',
+    number: '숫자',
+    'number-2': '숫자 2자리',
+    'number-3': '숫자 3자리',
     custom: '사용자 지정 목록'
   };
   return labels[mode] || '선택한 시퀀스';
@@ -136,8 +144,11 @@ function getSequenceValue(options, index) {
   const step = toInteger(options.step, 1);
   const logicalIndex = start - 1 + index * step;
 
-  if (options.mode === 'number') {
-    return String(start + index * step);
+  if (options.mode === 'number' || options.mode === 'number-2' || options.mode === 'number-3') {
+    const value = String(start + index * step);
+    return options.mode === 'number-2' ? value.padStart(2, '0')
+      : options.mode === 'number-3' ? value.padStart(3, '0')
+        : value;
   }
 
   if (options.mode === 'hangul-all') {
@@ -287,8 +298,8 @@ async function createSequenceAutoLayoutPair(node, finalValue, baseValue, options
   const sequenceNode = await createSequenceTextNode(node, finalValue, baseValue, options);
   const frame = figma.createFrame();
   frame.name = placement === 'append'
-    ? `${originalName} · ${finalValue}`
-    : `${finalValue} · ${originalName}`;
+    ? `${originalName}${finalValue}`
+    : `${finalValue}${originalName}`;
   frame.fills = [];
   frame.strokes = [];
   frame.clipsContent = false;
@@ -357,11 +368,16 @@ function validateOptions(options, nodeCount) {
 }
 
 async function applySequence(options) {
-  let nodes = getSelectedTextNodes();
-  const ignoredCount = Math.max(0, figma.currentPage.selection.length - nodes.length);
+  const selectionType = options.selectionType === 'layer' ? 'layer' : 'text';
+  let nodes = selectionType === 'layer' ? getSelectedLayerNodes() : getSelectedTextNodes();
+  const ignoredCount = selectionType === 'text'
+    ? Math.max(0, figma.currentPage.selection.length - nodes.length)
+    : 0;
 
   if (nodes.length === 0) {
-    throw new Error('텍스트 레이어를 1개 이상 선택해 주세요.');
+    throw new Error(selectionType === 'layer'
+      ? '레이어를 1개 이상 선택해 주세요.'
+      : '텍스트 레이어를 1개 이상 선택해 주세요.');
   }
 
   validateOptions(options, nodes.length);
@@ -369,6 +385,8 @@ async function applySequence(options) {
 
   if (options.order === 'canvas') {
     nodes = sortByCanvasPosition(nodes);
+  } else if (options.order === 'canvas-reverse') {
+    nodes = sortByCanvasPosition(nodes).reverse();
   }
 
   const prefix = typeof options.prefix === 'string' ? options.prefix : '';
@@ -389,21 +407,38 @@ async function applySequence(options) {
     values.push(`${prefix}${value}${suffix}`);
   }
 
-  // Figma requires fonts to be loaded before text properties are changed.
-  for (const node of nodes) {
-    await loadFontsForNode(node);
-  }
+  if (selectionType === 'text') {
+    // Figma requires fonts to be loaded before text properties are changed.
+    for (const node of nodes) {
+      await loadFontsForNode(node);
+    }
 
-  if (shouldNormalizeSymbolFont(options.mode)) {
-    await ensureSymbolFont();
+    if (shouldNormalizeSymbolFont(options.mode)) {
+      await ensureSymbolFont();
+    }
   }
 
   const requestedApplyMode = options.applyMode;
-  const applyMode = requestedApplyMode === 'prepend-auto-layout' || requestedApplyMode === 'append-auto-layout'
-    ? requestedApplyMode
-    : 'replace';
+  const applyMode = selectionType === 'layer'
+    ? (requestedApplyMode === 'prepend-layer-name' || requestedApplyMode === 'append-layer-name'
+      ? requestedApplyMode
+      : 'rename-layer')
+    : (requestedApplyMode === 'prepend-auto-layout' || requestedApplyMode === 'append-auto-layout'
+      ? requestedApplyMode
+      : 'replace');
 
-  if (applyMode === 'prepend-auto-layout' || applyMode === 'append-auto-layout') {
+  if (applyMode === 'rename-layer' || applyMode === 'prepend-layer-name' || applyMode === 'append-layer-name') {
+    for (let index = 0; index < nodes.length; index++) {
+      const originalName = nodes[index].name;
+      if (applyMode === 'rename-layer') {
+        nodes[index].name = values[index];
+      } else if (applyMode === 'prepend-layer-name') {
+        nodes[index].name = `${values[index]}${originalName}`;
+      } else {
+        nodes[index].name = `${originalName}${values[index]}`;
+      }
+    }
+  } else if (applyMode === 'prepend-auto-layout' || applyMode === 'append-auto-layout') {
     // Validate every target before mutating the document so an unsupported layer
     // does not leave the selection only partially converted.
     for (const node of nodes) validateAutoLayoutTarget(node);
@@ -425,6 +460,7 @@ async function applySequence(options) {
 
   return {
     count: nodes.length,
+    selectionType,
     ignoredCount,
     applyMode,
     first: values[0],
@@ -449,7 +485,13 @@ figma.ui.onmessage = async (message) => {
           ? '개 텍스트 앞에 시퀀스 레이어를 추가했습니다.'
           : result.applyMode === 'append-auto-layout'
             ? '개 텍스트 뒤에 시퀀스 레이어를 추가했습니다.'
-            : '개 텍스트에 시퀀스를 적용했습니다.';
+            : result.applyMode === 'rename-layer'
+              ? '개 레이어명을 수정했습니다.'
+              : result.applyMode === 'prepend-layer-name'
+                ? '개 레이어명 앞에 시퀀스 값을 추가했습니다.'
+                : result.applyMode === 'append-layer-name'
+                  ? '개 레이어명 뒤에 시퀀스 값을 추가했습니다.'
+                  : '개 텍스트에 시퀀스를 적용했습니다.';
         figma.notify(`${result.count}${actionText}`);
       } catch (error) {
         const text = error && error.message ? error.message : '알 수 없는 오류가 발생했습니다.';

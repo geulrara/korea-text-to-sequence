@@ -7,7 +7,7 @@
   justify-content: space-between;
   gap: 12px;
   height: 52px;
-  margin: -16px -16px 14px;
+  margin: 0 0 0;
   padding: 0 16px;
   border-bottom: 1px solid var(--figma-color-border, var(--line));
 }
@@ -75,7 +75,7 @@ body {
 
 button, input, select, textarea { font: inherit; }
 
-.app { padding: var(--space-4); }
+.app { display: flex; flex-direction: column; height: 100vh; min-height: 0; overflow: hidden; }
 
 .header-meta {
   display: flex;
@@ -119,6 +119,15 @@ h1 {
   background: var(--figma-color-bg-secondary, var(--soft));
 }
 
+.mode-tabs { display: grid; flex-shrink: 0; grid-template-columns: repeat(2, 1fr); gap: 4px; padding: 0 16px; border-bottom: 1px solid var(--figma-color-border, #ddd); }
+.mode-tabs__item { min-height: 35px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--figma-color-text-secondary, var(--muted)); font-size: var(--text-size); font-weight: 600; cursor: pointer; }
+.mode-tabs__item:hover { color: var(--figma-color-text, var(--ink)); }
+.mode-tabs__item--active { border-bottom-color: var(--figma-color-border-selected, var(--accent)); color: var(--figma-color-text, var(--ink)); }
+
+.content { display: flex; flex: 1; flex-direction: column; gap: 16px; min-height: 0; padding: 16px; overflow-y: auto; overscroll-behavior-y: contain; }
+
+.selection-summary { display: flex; align-items: center; gap: 10px; }
+
 .selection-icon {
   display: grid;
   place-items: center;
@@ -144,6 +153,8 @@ h1 {
   font-size: 11px;
   line-height: 1.35;
 }
+
+.is-hidden { display: none !important; }
 
 .section {
   padding: 12px 0;

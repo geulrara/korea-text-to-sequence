@@ -247,7 +247,7 @@ textarea.form-control {
   justify-content: space-between;
   gap: 12px;
   height: 52px;
-  margin: -16px -16px 14px;
+  margin: 0 0 0;
   padding: 0 16px;
   border-bottom: 1px solid var(--figma-color-border, var(--line));
 }
@@ -315,7 +315,7 @@ body {
 
 button, input, select, textarea { font: inherit; }
 
-.app { padding: var(--space-4); }
+.app { display: flex; flex-direction: column; height: 100vh; min-height: 0; overflow: hidden; }
 
 .header-meta {
   display: flex;
@@ -359,6 +359,15 @@ h1 {
   background: var(--figma-color-bg-secondary, var(--soft));
 }
 
+.mode-tabs { display: grid; flex-shrink: 0; grid-template-columns: repeat(2, 1fr); gap: 4px; padding: 0 16px; border-bottom: 1px solid var(--figma-color-border, #ddd); }
+.mode-tabs__item { min-height: 35px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--figma-color-text-secondary, var(--muted)); font-size: var(--text-size); font-weight: 600; cursor: pointer; }
+.mode-tabs__item:hover { color: var(--figma-color-text, var(--ink)); }
+.mode-tabs__item--active { border-bottom-color: var(--figma-color-border-selected, var(--accent)); color: var(--figma-color-text, var(--ink)); }
+
+.content { display: flex; flex: 1; flex-direction: column; gap: 16px; min-height: 0; padding: 16px; overflow-y: auto; overscroll-behavior-y: contain; }
+
+.selection-summary { display: flex; align-items: center; gap: 10px; }
+
 .selection-icon {
   display: grid;
   place-items: center;
@@ -384,6 +393,8 @@ h1 {
   font-size: 11px;
   line-height: 1.35;
 }
+
+.is-hidden { display: none !important; }
 
 .section {
   padding: 12px 0;
@@ -701,18 +712,29 @@ kbd {
       </div>
     </header>
 
-    <section class="selection-card" aria-live="polite">
-      <div class="selection-icon" aria-hidden="true">T</div>
-      <div class="selection-text">
+    <nav class="mode-tabs" role="tablist" aria-label="선택 대상">
+      <button id="textSelectionTab" class="mode-tabs__item mode-tabs__item--active" type="button" role="tab" aria-selected="true" tabindex="0">텍스트</button>
+      <button id="layerSelectionTab" class="mode-tabs__item" type="button" role="tab" aria-selected="false" tabindex="-1">레이어</button>
+    </nav>
+
+    <div class="content" role="region" aria-label="플러그인 기능 내용" tabindex="0">
+      <section class="selection-card" aria-live="polite">
+      <div class="selection-summary">
+        <div class="selection-icon" aria-hidden="true">T</div>
+        <div class="selection-text">
         <div id="selectionCount" class="selection-title">텍스트 0개 선택</div>
         <div id="selectionHint" class="selection-hint">Figma에서 텍스트 레이어를 선택하세요.</div>
+        </div>
       </div>
-    </section>
+      </section>
 
     <section class="section">
       <div class="field">
         <label class="label" for="sequenceSelectButton">시퀀스</label>
         <select id="mode" class="visually-hidden" aria-hidden="true" tabindex="-1">
+          <option value="number" selected>숫자</option>
+          <option value="number-2">숫자 2자리</option>
+          <option value="number-3">숫자 3자리</option>
           <option value="ganada">가나다</option>
           <option value="consonants">한글 자음</option>
           <option value="vowels-basic">기본 모음</option>
@@ -721,7 +743,6 @@ kbd {
           <option value="circled-latin-lower">원문자 영문</option>
           <option value="circled-number">원문자 숫자</option>
           <option value="hangul-all">전체 한글 음절</option>
-          <option value="number">숫자</option>
           <option value="custom">사용자 지정 목록</option>
         </select>
         <div class="sequence-select-wrap">
@@ -738,7 +759,7 @@ kbd {
         <textarea id="customRaw" class="textarea form-control" placeholder="봄, 여름, 가을, 겨울&#10;쉼표 또는 줄바꿈으로 구분"></textarea>
       </div>
 
-      <div class="field field--spaced">
+      <div id="textApplyField" class="field field--spaced">
         <label class="label" for="applyMode">적용 방식</label>
         <select id="applyMode" class="select form-control">
           <option value="replace">텍스트 수정하기</option>
@@ -746,6 +767,16 @@ kbd {
           <option value="append-auto-layout">텍스트 뒤로 추가하기</option>
         </select>
         <div id="applyModeHelp" class="help">선택한 텍스트를 시퀀스 값으로 교체합니다.</div>
+      </div>
+
+      <div id="layerApplyField" class="field field--spaced is-hidden">
+        <label class="label" for="layerApplyMode">적용 방식</label>
+        <select id="layerApplyMode" class="select form-control">
+          <option value="rename-layer">레이어명 수정하기</option>
+          <option value="prepend-layer-name">레이어명 앞으로 추가하기</option>
+          <option value="append-layer-name">레이어명 뒤로 추가하기</option>
+        </select>
+        <div id="layerApplyModeHelp" class="help">선택한 레이어의 이름을 시퀀스 값으로 수정합니다.</div>
       </div>
 
       <div class="grid-2">
@@ -764,11 +795,11 @@ kbd {
 
       <div class="grid-2">
         <div>
-          <label class="label" for="prefix">접두사</label>
+          <label id="prefixLabel" class="label" for="prefix">접두사</label>
           <input id="prefix" class="input form-control" type="text" placeholder="예: 0" />
         </div>
         <div>
-          <label class="label" for="suffix">접미사</label>
+          <label id="suffixLabel" class="label" for="suffix">접미사</label>
           <input id="suffix" class="input form-control" type="text" placeholder="예: ." />
         </div>
       </div>
@@ -776,8 +807,9 @@ kbd {
       <div class="field field--spaced">
         <label class="label" for="order">적용 순서</label>
         <select id="order" class="select form-control">
-          <option value="canvas">캔버스 위치 · 위→아래 / 왼쪽→오른쪽</option>
-          <option value="selection">Figma 선택 순서</option>
+          <option value="canvas">레이어 위치 · 위→아래</option>
+          <option value="canvas-reverse">레이어 위치 · 아래→위</option>
+          <option value="selection">레이어 선택한 순서</option>
         </select>
       </div>
     </section>
@@ -788,12 +820,13 @@ kbd {
       <div id="status" class="status" role="status" aria-live="polite"></div>
     </section>
 
-    <footer class="footer">
+      <footer class="footer">
       <button id="apply" class="primary-button control-button control-button--primary" type="button" disabled>선택 텍스트에 적용</button>
       <div class="creator-meta" aria-label="저작권 정보">
         <div class="copyright">Copyright © 2026 소중한네시간. All rights reserved.</div>
       </div>
-    </footer>
+      </footer>
+    </div>
   </main>
 
   <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
@@ -951,26 +984,43 @@ kbd {
       customField: byId('customField'),
       customRaw: byId('customRaw'),
       applyMode: byId('applyMode'),
-      applyModeHelp: byId('applyModeHelp'),
+      textApplyMode: byId('applyMode'),
+      layerApplyMode: byId('layerApplyMode'),
+      textApplyField: byId('textApplyField'),
+      layerApplyField: byId('layerApplyField'),
+      textApplyModeHelp: byId('applyModeHelp'),
+      layerApplyModeHelp: byId('layerApplyModeHelp'),
       start: byId('start'),
       step: byId('step'),
+      prefixLabel: byId('prefixLabel'),
       prefix: byId('prefix'),
+      suffixLabel: byId('suffixLabel'),
       suffix: byId('suffix'),
       order: byId('order'),
       startHelp: byId('startHelp'),
       rangeGuide: byId('rangeGuide'),
       selectionCount: byId('selectionCount'),
       selectionHint: byId('selectionHint'),
+      selectionIcon: document.querySelector('.selection-icon'),
       preview: byId('preview'),
       status: byId('status'),
-      apply: byId('apply')
+      apply: byId('apply'),
+      textSelectionTab: byId('textSelectionTab'),
+      layerSelectionTab: byId('layerSelectionTab')
     };
 
     let textCount = 0;
+    let textSelectionCount = 0;
+    let layerSelectionCount = 0;
+    let selectionType = 'text';
+    let ignoredSelectionCount = 0;
     let isApplying = false;
     let isRangeValid = true;
 
     const MODE_META = {
+      number: { label: '숫자', preview: ['1','2','3'] },
+      'number-2': { label: '숫자 2자리', preview: ['01','02','03'] },
+      'number-3': { label: '숫자 3자리', preview: ['001','002','003'] },
       ganada: { label: '가나다', preview: ['가','나','다','라'] },
       consonants: { label: '한글 자음', preview: ['ㄱ','ㄴ','ㄷ','ㄹ'] },
       'vowels-basic': { label: '기본 모음', preview: ['ㅏ','ㅑ','ㅓ','ㅕ'] },
@@ -979,7 +1029,6 @@ kbd {
       'circled-latin-lower': { label: '원문자 영문', circled: 'latin', preview: ['a','b','c'] },
       'circled-number': { label: '원문자 숫자', circled: 'number', preview: ['1','2','3'] },
       'hangul-all': { label: '전체 한글 음절', preview: ['가','각','갂','…','힣'] },
-      number: { label: '숫자', preview: ['1','2','3'] },
       custom: { label: '사용자 지정 목록', preview: [] }
     };
 
@@ -1108,6 +1157,62 @@ kbd {
       parent.postMessage({ pluginMessage: message }, '*');
     }
 
+    function updateSelectionHint() {
+      if (textCount === 0) {
+        els.selectionHint.textContent = selectionType === 'layer'
+          ? 'Figma에서 레이어를 선택하세요.'
+          : 'Figma에서 텍스트 레이어를 선택하세요.';
+        return;
+      }
+
+      if (selectionType === 'layer') {
+        if (els.applyMode.value === 'prepend-layer-name') {
+          els.selectionHint.textContent = '각 레이어명 앞에 시퀀스 값을 추가합니다.';
+        } else if (els.applyMode.value === 'append-layer-name') {
+          els.selectionHint.textContent = '각 레이어명 뒤에 시퀀스 값을 추가합니다.';
+        } else {
+          els.selectionHint.textContent = '각 레이어명을 시퀀스 값으로 수정합니다.';
+        }
+        return;
+      }
+
+      if (ignoredSelectionCount > 0) {
+        els.selectionHint.textContent = `비텍스트 ${ignoredSelectionCount}개는 제외하고 적용합니다.`;
+      } else if (els.applyMode.value === 'prepend-auto-layout') {
+        els.selectionHint.textContent = '원본을 유지하고 각 텍스트 앞에 시퀀스를 추가합니다.';
+      } else if (els.applyMode.value === 'append-auto-layout') {
+        els.selectionHint.textContent = '원본을 유지하고 각 텍스트 뒤에 시퀀스를 추가합니다.';
+      } else {
+        els.selectionHint.textContent = '선택한 텍스트에 순서대로 적용합니다.';
+      }
+    }
+
+    function selectionUnit() {
+      return selectionType === 'layer' ? '레이어' : '텍스트';
+    }
+
+    function switchSelectionType(type) {
+      selectionType = type === 'layer' ? 'layer' : 'text';
+      els.applyMode = selectionType === 'layer' ? els.layerApplyMode : els.textApplyMode;
+      els.textSelectionTab.classList.toggle('mode-tabs__item--active', selectionType === 'text');
+      els.layerSelectionTab.classList.toggle('mode-tabs__item--active', selectionType === 'layer');
+      els.textSelectionTab.setAttribute('aria-selected', selectionType === 'text' ? 'true' : 'false');
+      els.layerSelectionTab.setAttribute('aria-selected', selectionType === 'layer' ? 'true' : 'false');
+      els.textSelectionTab.setAttribute('tabindex', selectionType === 'text' ? '0' : '-1');
+      els.layerSelectionTab.setAttribute('tabindex', selectionType === 'layer' ? '0' : '-1');
+      els.selectionIcon.textContent = selectionType === 'layer' ? 'L' : 'T';
+      els.textApplyField.classList.toggle('is-hidden', selectionType !== 'text');
+      els.layerApplyField.classList.toggle('is-hidden', selectionType !== 'layer');
+      els.prefixLabel.textContent = '접두사';
+      els.suffixLabel.textContent = '접미사';
+      els.prefix.placeholder = '예: 0';
+      els.suffix.placeholder = '예: .';
+      textCount = selectionType === 'layer' ? layerSelectionCount : textSelectionCount;
+      els.selectionCount.textContent = `${selectionType === 'layer' ? '레이어' : '텍스트'} ${textCount}개 선택`;
+      updateSelectionHint();
+      updateModeUI();
+    }
+
     function toInteger(input, fallback) {
       const number = Number(input.value);
       return Number.isFinite(number) ? Math.trunc(number) : fallback;
@@ -1135,13 +1240,16 @@ kbd {
         'circled-latin-lower': '원문자 영문',
         'circled-number': '원문자 숫자',
         'hangul-all': '전체 한글 음절',
+        number: '숫자',
+        'number-2': '숫자 2자리',
+        'number-3': '숫자 3자리',
         custom: '사용자 지정 목록'
       };
       return labels[mode] || '선택한 시퀀스';
     }
 
     function sequenceLength(mode) {
-      if (mode === 'number') return Infinity;
+      if (mode === 'number' || mode === 'number-2' || mode === 'number-3') return Infinity;
       if (mode === 'hangul-all') return 0xD7A3 - 0xAC00 + 1;
       const sequence = finiteSequence(mode);
       return sequence ? sequence.length : 0;
@@ -1155,7 +1263,7 @@ kbd {
       const length = sequenceLength(mode);
       const label = sequenceLabel(mode);
 
-      if (mode === 'number') {
+      if (mode === 'number' || mode === 'number-2' || mode === 'number-3') {
         return { valid: true, message: '숫자 시퀀스는 범위 제한 없이 계속 증가합니다.' };
       }
 
@@ -1183,7 +1291,7 @@ kbd {
 
       return {
         valid: true,
-        message: `${label} ${length}개 · 텍스트 ${count}개 적용 · ${first} → ${last}${repeats}${stepNote}`
+        message: `${label} ${length}개 · ${selectionUnit()} ${count}개 적용 · ${first} → ${last}${repeats}${stepNote}`
       };
     }
 
@@ -1237,7 +1345,7 @@ kbd {
         const stepNote = Math.abs(step) > 1 ? ` · 증가 ${step} 간격도 끝을 넘으면 순환` : '';
 
         els.rangeGuide.innerHTML = '';
-        els.rangeGuide.appendChild(document.createTextNode(`${sequenceLabel(mode)} ${length}개 · 텍스트 ${count}개 적용 · `));
+        els.rangeGuide.appendChild(document.createTextNode(`${sequenceLabel(mode)} ${length}개 · ${selectionUnit()} ${count}개 적용 · `));
         appendBaseValueVisual(els.rangeGuide, mode, first);
         els.rangeGuide.appendChild(document.createTextNode(' → '));
         appendBaseValueVisual(els.rangeGuide, mode, last);
@@ -1259,8 +1367,11 @@ kbd {
       const step = toInteger(els.step, 1);
       const logicalIndex = start - 1 + index * step;
 
-      if (mode === 'number') {
-        return String(start + index * step);
+      if (mode === 'number' || mode === 'number-2' || mode === 'number-3') {
+        const value = String(start + index * step);
+        return mode === 'number-2' ? value.padStart(2, '0')
+          : mode === 'number-3' ? value.padStart(3, '0')
+            : value;
       }
 
       if (mode === 'hangul-all') {
@@ -1328,6 +1439,12 @@ kbd {
         ? '앞쪽 Auto Layout 생성 완료 · gap 4px'
         : message.applyMode === 'append-auto-layout'
           ? '뒤쪽 Auto Layout 생성 완료 · gap 4px'
+          : message.applyMode === 'rename-layer'
+            ? '레이어명 수정 완료'
+            : message.applyMode === 'prepend-layer-name'
+              ? '레이어명 앞에 추가 완료'
+              : message.applyMode === 'append-layer-name'
+                ? '레이어명 뒤에 추가 완료'
           : '적용 완료';
 
       const kind = circledKindForMode(els.mode.value);
@@ -1356,6 +1473,12 @@ kbd {
         els.apply.textContent = '텍스트 앞으로 추가하기';
       } else if (els.applyMode.value === 'append-auto-layout') {
         els.apply.textContent = '텍스트 뒤로 추가하기';
+      } else if (els.applyMode.value === 'rename-layer') {
+        els.apply.textContent = '레이어명 수정하기';
+      } else if (els.applyMode.value === 'prepend-layer-name') {
+        els.apply.textContent = '레이어명 앞으로 추가하기';
+      } else if (els.applyMode.value === 'append-layer-name') {
+        els.apply.textContent = '레이어명 뒤로 추가하기';
       } else {
         els.apply.textContent = '선택 텍스트에 적용';
       }
@@ -1363,12 +1486,19 @@ kbd {
 
     function updateApplyModeUI() {
       const mode = els.applyMode.value;
+      const help = selectionType === 'layer' ? els.layerApplyModeHelp : els.textApplyModeHelp;
       if (mode === 'prepend-auto-layout') {
-        els.applyModeHelp.textContent = '원본 텍스트는 유지하고 앞에 시퀀스 레이어를 추가한 뒤, 두 레이어를 가로 Auto Layout · gap 4px로 묶습니다.';
+        help.textContent = '원본 텍스트는 유지하고 앞에 시퀀스 레이어를 추가한 뒤, 두 레이어를 가로 Auto Layout · gap 4px로 묶습니다.';
       } else if (mode === 'append-auto-layout') {
-        els.applyModeHelp.textContent = '원본 텍스트는 유지하고 뒤에 시퀀스 레이어를 추가한 뒤, 두 레이어를 가로 Auto Layout · gap 4px로 묶습니다.';
+        help.textContent = '원본 텍스트는 유지하고 뒤에 시퀀스 레이어를 추가한 뒤, 두 레이어를 가로 Auto Layout · gap 4px로 묶습니다.';
+      } else if (mode === 'rename-layer') {
+        help.textContent = '선택한 레이어의 이름을 시퀀스 값으로 수정합니다.';
+      } else if (mode === 'prepend-layer-name') {
+        help.textContent = '접두사와 시퀀스 값을 기존 레이어명 앞에 추가합니다.';
+      } else if (mode === 'append-layer-name') {
+        help.textContent = '접미사와 시퀀스 값을 기존 레이어명 뒤에 추가합니다.';
       } else {
-        els.applyModeHelp.textContent = '선택한 텍스트를 시퀀스 값으로 교체하고 레이어 이름도 같은 값으로 맞춥니다.';
+        help.textContent = '선택한 텍스트를 시퀀스 값으로 교체하고 레이어 이름도 같은 값으로 맞춥니다.';
       }
       syncApplyButton();
     }
@@ -1387,6 +1517,8 @@ kbd {
         'circled-number': '1 = ①',
         'hangul-all': '1 = 가, 2 = 각',
         number: '입력값이 첫 숫자',
+        'number-2': '입력값이 첫 숫자',
+        'number-3': '입력값이 첫 숫자',
         custom: '1 = 첫 번째 항목'
       };
 
@@ -1446,6 +1578,7 @@ kbd {
       postPluginMessage({
         type: 'apply',
         options: {
+          selectionType,
           mode: els.mode.value,
           applyMode: els.applyMode.value,
           customRaw: els.customRaw.value,
@@ -1463,21 +1596,12 @@ kbd {
       if (!message) return;
 
       if (message.type === 'selection-info') {
-        textCount = message.textCount || 0;
-        els.selectionCount.textContent = `텍스트 ${textCount}개 선택`;
-
-        if (textCount === 0) {
-          els.selectionHint.textContent = 'Figma에서 텍스트 레이어를 선택하세요.';
-        } else if (message.ignoredCount > 0) {
-          els.selectionHint.textContent = `비텍스트 ${message.ignoredCount}개는 제외하고 적용합니다.`;
-        } else if (els.applyMode.value === 'prepend-auto-layout') {
-          els.selectionHint.textContent = '원본을 유지하고 각 텍스트 앞에 시퀀스를 추가합니다.';
-        } else if (els.applyMode.value === 'append-auto-layout') {
-          els.selectionHint.textContent = '원본을 유지하고 각 텍스트 뒤에 시퀀스를 추가합니다.';
-        } else {
-          els.selectionHint.textContent = '선택한 텍스트에 순서대로 적용합니다.';
-        }
-
+        textSelectionCount = message.textCount || 0;
+        layerSelectionCount = message.layerCount || message.total || 0;
+        ignoredSelectionCount = message.ignoredCount || 0;
+        textCount = selectionType === 'layer' ? layerSelectionCount : textSelectionCount;
+        els.selectionCount.textContent = `${selectionType === 'layer' ? '레이어' : '텍스트'} ${textCount}개 선택`;
+        updateSelectionHint();
         updatePreview();
         updateRangeGuide();
         return;
@@ -1497,30 +1621,21 @@ kbd {
       }
     };
 
-    [els.mode, els.applyMode, els.customRaw, els.start, els.step, els.prefix, els.suffix, els.order].forEach((element) => {
+    [els.mode, els.textApplyMode, els.layerApplyMode, els.customRaw, els.start, els.step, els.prefix, els.suffix, els.order].forEach((element) => {
       element.addEventListener('input', () => {
         clearStatus();
         updateModeUI();
-        if (textCount > 0 && els.applyMode.value === 'prepend-auto-layout') {
-          els.selectionHint.textContent = '원본을 유지하고 각 텍스트 앞에 시퀀스를 추가합니다.';
-        } else if (textCount > 0 && els.applyMode.value === 'append-auto-layout') {
-          els.selectionHint.textContent = '원본을 유지하고 각 텍스트 뒤에 시퀀스를 추가합니다.';
-        } else if (textCount > 0) {
-          els.selectionHint.textContent = '선택한 텍스트에 순서대로 적용합니다.';
-        }
+        updateSelectionHint();
       });
       element.addEventListener('change', () => {
         clearStatus();
         updateModeUI();
-        if (textCount > 0 && els.applyMode.value === 'prepend-auto-layout') {
-          els.selectionHint.textContent = '원본을 유지하고 각 텍스트 앞에 시퀀스를 추가합니다.';
-        } else if (textCount > 0 && els.applyMode.value === 'append-auto-layout') {
-          els.selectionHint.textContent = '원본을 유지하고 각 텍스트 뒤에 시퀀스를 추가합니다.';
-        } else if (textCount > 0) {
-          els.selectionHint.textContent = '선택한 텍스트에 순서대로 적용합니다.';
-        }
+        updateSelectionHint();
       });
     });
+
+    els.textSelectionTab.addEventListener('click', () => switchSelectionType('text'));
+    els.layerSelectionTab.addEventListener('click', () => switchSelectionType('layer'));
 
     els.sequenceSelectButton.addEventListener('click', () => {
       const willOpen = !els.sequenceMenu.classList.contains('is-open');
